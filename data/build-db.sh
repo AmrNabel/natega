@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Rebuild public/natega.sqlite from the exam .xlsx.
+# Rebuild db/natega.sqlite from the exam .xlsx.
 # Usage: ./data/build-db.sh "/path/to/result.xlsx"
 set -euo pipefail
 XLSX="${1:?pass the xlsx path}"
@@ -13,8 +13,8 @@ unzip -oq "$XLSX" -d "$TMP/x"
 X="$TMP/x" OUT="$TMP/data.tsv" node --max-old-space-size=4096 "$DIR/data/extract.mjs"
 
 echo "building sqlite…"
-rm -f "$DIR/public/natega.sqlite"
-sqlite3 "$DIR/public/natega.sqlite" <<SQL
+rm -f "$DIR/db/natega.sqlite"
+sqlite3 "$DIR/db/natega.sqlite" <<SQL
 PRAGMA page_size=4096;
 CREATE TABLE imp(seating_no INTEGER, name TEXT, norm TEXT, total REAL, case_desc TEXT);
 .mode tabs
@@ -36,4 +36,4 @@ SELECT 'WARN unmapped cc=9 rows:', count(*) FROM students WHERE cc=9;
 SQL
 
 rm -rf "$TMP"
-echo "done -> public/natega.sqlite"
+echo "done -> db/natega.sqlite"

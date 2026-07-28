@@ -13,9 +13,9 @@
   "license": "ISC",
   "description": "",
   "dependencies": {
+    "better-sqlite3": "^12.11.1",
     "next": "^16.2.12",
     "react": "^19.2.8",
-    "react-dom": "^19.2.8",
-    "sql.js-httpvfs": "^0.8.12"
+    "react-dom": "^19.2.8"
   }
 }
