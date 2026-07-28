@@ -58,7 +58,8 @@ export default function Page() {
             <div className="name">{r.name}</div>
             <div className="meta">
               <span className="pill">رقم الجلوس: {r.seating_no}</span>
-              <span className="pill total">المجموع: {r.total}</span>
+              <span className="pill total">المجموع: {r.total} / 320</span>
+              <span className="pill total">النسبة: {(r.total / 320 * 100).toFixed(1)}%</span>
               <span className={'pill state ' + (r.cc === 0 ? 'ok' : 'no')}>
                 {CASES[r.cc] ?? '—'}
               </span>
