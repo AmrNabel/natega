@@ -5,7 +5,9 @@ seating number. No backend.
 
 ## How it works
 
-The data lives in a single **SQLite** file (`public/natega.sqlite`, ~161 MB).
+The data lives in a single **SQLite** file (`public/natega.sqlite`, ~85 MB —
+contentless FTS index + status stored as a 1-digit code, small enough to ship in
+the repo and serve from the app's own origin).
 The browser queries it in place with [`sql.js-httpvfs`](https://github.com/phiresky/sql.js-httpvfs):
 WASM SQLite reads the file over **HTTP Range requests**, fetching only the few
 KB of B-tree pages each query touches. So the whole 161 MB is never downloaded —
@@ -28,8 +30,11 @@ npm run build      # -> out/
 ```
 
 Host `out/` on any static server. **The only requirement: it must support HTTP
-Range requests** (nginx does by default; so do Vercel/Cloudflare Pages). Cloudflare
-in front is fine — it honors Range on large assets.
+Range requests** (nginx does by default; so do Vercel/Cloudflare Pages).
+
+The DB is committed to the repo, so Vercel's Git deploy serves it same-origin at
+`/natega.sqlite` — no separate host, no CORS. It's 85 MB, over GitHub's 50 MB
+*recommended* size but under the 100 MB hard limit, so a plain `git push` works.
 
 ## Rebuild the DB (next year's file)
 
