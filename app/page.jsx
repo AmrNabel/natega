@@ -16,6 +16,9 @@ const norm = (s) => s
 // Arabic-Indic digits -> ASCII, so ٢٠٠١ works like 2001.
 const toAscii = (s) => s.replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
 
+// case_desc is stored as a 1-digit code (cc) to keep the DB small.
+const CASES = ['ناجح دور أول', 'دور ثان', 'راسب دور أول', 'غياب كلى دور أول'];
+
 export default function Page() {
   const workerRef = useRef(null);
   const seqRef = useRef(0);
@@ -66,7 +69,7 @@ export default function Page() {
       let result;
       if (/^\d+$/.test(ascii)) {
         result = await workerRef.current.db.query(
-          'SELECT seating_no, name, total, case_desc FROM students WHERE seating_no = ?',
+          'SELECT seating_no, name, total, cc FROM students WHERE seating_no = ?',
           [Number(ascii)],
         );
       } else {
@@ -74,9 +77,9 @@ export default function Page() {
         if (!tokens.length) { if (seq === seqRef.current) { setRows([]); setBusy(false); } return; }
         const match = tokens.map((t) => `"${t.replace(/"/g, '')}"*`).join(' ');
         result = await workerRef.current.db.query(
-          `SELECT s.seating_no, s.name, s.total, s.case_desc
-           FROM students_fts f JOIN students s ON s.seating_no = f.seating_no
-           WHERE students_fts MATCH ? ORDER BY rank LIMIT 50`,
+          `SELECT s.seating_no, s.name, s.total, s.cc
+           FROM students_fts f JOIN students s ON s.seating_no = f.rowid
+           WHERE students_fts MATCH ? ORDER BY f.rank LIMIT 50`,
           [match],
         );
       }
@@ -115,8 +118,8 @@ export default function Page() {
             <div className="meta">
               <span className="pill">رقم الجلوس: {r.seating_no}</span>
               <span className="pill total">المجموع: {r.total}</span>
-              <span className={'pill state ' + (r.case_desc?.startsWith('ناجح') ? 'ok' : 'no')}>
-                {r.case_desc}
+              <span className={'pill state ' + (r.cc === 0 ? 'ok' : 'no')}>
+                {CASES[r.cc] ?? '—'}
               </span>
             </div>
           </li>
